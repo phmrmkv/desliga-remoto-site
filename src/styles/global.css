@@ -151,9 +151,14 @@
 }
 .idiomas { display: flex; flex: none; align-items: center; }
 .idiomas a {
-  display: grid; place-items: center; min-height: 44px; min-width: 2.25rem;
+  display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 3px; line-height: 1.1;
+  min-height: 44px; min-width: 2.25rem;
   font-size: .8125rem; font-weight: 650; text-decoration: none; color: var(--suave);
   border-radius: .55rem;
+}
+.idiomas img { border-radius: 2px; box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 18%, transparent); }
+@media (min-width: 640px) {
+  .idiomas a { flex-direction: row; gap: .35rem; padding-inline: .55rem; }
 }
 .idiomas a:hover { text-decoration: underline; text-underline-offset: .2em; }
 .idiomas a[aria-current="page"] { color: var(--sobre-menta); background: var(--menta); }

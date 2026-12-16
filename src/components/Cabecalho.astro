@@ -31,8 +31,9 @@ const links = [
     <div class="acoes-topo">
       <nav class="idiomas" aria-label={t.idiomaTroca}>
         {IDIOMAS.map((id) => (
-          <a href={ROTAS[id]} lang={textos[id].htmlLang} hreflang={textos[id].htmlLang}
+          <a href={base ? `${ROTAS[id]}404.html` : ROTAS[id]} lang={textos[id].htmlLang} hreflang={textos[id].htmlLang}
             aria-label={NOMES[id]} title={NOMES[id]} aria-current={id === idioma ? 'page' : undefined}>
+            <img src={`/idiomas/${id}.svg`} width="16" height="12" alt="" />
             {id.toUpperCase()}
           </a>
         ))}
