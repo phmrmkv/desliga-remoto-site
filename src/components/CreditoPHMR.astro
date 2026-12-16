@@ -9,14 +9,17 @@
 //     'claro'  = o rodapé é claro nos dois temas  -> logo de cores escuras
 //     'escuro' = o rodapé é escuro nos dois temas -> logo de cores claras
 //     'tema'   = o rodapé acompanha o tema         -> troca pelo [data-theme]
-//   cor: cor do texto "Desenvolvido por" (padrão: herda)
+//   idioma: texto visível e nome acessível
 import logoEscuroRaw from '../assets/phmr/logo-horizontal.svg?raw';
 import logoClaroRaw from '../assets/phmr/logo-horizontal-claro.svg?raw';
 
 interface Props {
   fundo?: 'claro' | 'escuro' | 'tema';
+  idioma?: 'pt' | 'en' | 'es';
 }
-const { fundo = 'tema' } = Astro.props;
+const { fundo = 'tema', idioma = 'pt' } = Astro.props;
+const textoVisivel = { pt: 'Desenvolvido por', en: 'Developed by', es: 'Desarrollado por' }[idioma];
+const nomeExtra = 'PHMR Tech Solutions ' + { pt: '(abre em nova aba)', en: '(opens in a new tab)', es: '(se abre en una pestaña nueva)' }[idioma];
 
 function preparar(raw: string, classe: string) {
   let n = 0;
@@ -35,12 +38,12 @@ const paraFundoEscuro = preparar(logoClaroRaw, 'phmr-para-escuro');
   class="phmr-credito"
   data-fundo={fundo}
 >
-  <span class="phmr-texto">Desenvolvido por</span>
+  <span class="phmr-texto">{textoVisivel}</span>
   <span class="phmr-logo" data-phmr-ao-ver>
     {fundo !== 'escuro' && <Fragment set:html={paraFundoClaro} />}
     {fundo !== 'claro' && <Fragment set:html={paraFundoEscuro} />}
   </span>
-  <span class="phmr-sr">PHMR Tech Solutions (abre em nova aba)</span>
+  <span class="phmr-sr">{nomeExtra}</span>
 </a>
 
 <style is:global>

@@ -1,0 +1,2 @@
+# 404 em espanhol para tudo sob /es/
+ErrorDocument 404 /es/404.html

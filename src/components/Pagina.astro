@@ -1,0 +1,243 @@
+---
+import Base from '@/layouts/Base.astro';
+import Cabecalho from '@/components/Cabecalho.astro';
+import Rodape from '@/components/Rodape.astro';
+import Dialogos from '@/components/Dialogos.astro';
+import { textos, type Idioma } from '@/i18n';
+
+interface Props {
+  idioma: Idioma;
+}
+const { idioma } = Astro.props;
+const t = textos[idioma];
+
+// Marcas do relógio em volta do anel (decorativas): 60 traços, os de cada 5 mais longos.
+const marcas = Array.from({ length: 60 }, (_, i) => {
+  const a = (i * 6 * Math.PI) / 180;
+  const longa = i % 5 === 0;
+  const r1 = longa ? 147 : 150;
+  const r2 = 155;
+  const p = (r: number) => [(160 + r * Math.sin(a)).toFixed(2), (160 - r * Math.cos(a)).toFixed(2)];
+  const [x1, y1] = p(r1);
+  const [x2, y2] = p(r2);
+  return `M${x1} ${y1}L${x2} ${y2}`;
+}).join('');
+
+const icones = {
+  escudo: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+  celular: '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>',
+  relogio: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  cadeado: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  tela: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  sair: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+};
+---
+
+<Base idioma={idioma} title={t.titulo} description={t.descricao}>
+  <Cabecalho slot="topo" idioma={idioma} />
+
+  <section class="hero" id="inicio" aria-labelledby="titulo-hero">
+    <div class="miolo hero-grade">
+      <div>
+        <h1 id="titulo-hero">{t.hero} <em>{t.destaque}</em></h1>
+        <p class="hero-texto">
+          {t.texto}
+        </p>
+        <div class="hero-acoes">
+          <button type="button" class="btn btn-primario" data-abrir="dlg-baixar">{t.baixar}</button>
+          <a class="btn btn-secundario" href="#o-que-faz">{t.conhecer}</a>
+        </div>
+        <p class="hero-nota">{t.nota}</p>
+      </div>
+
+      <div class="anel-bloco">
+        <div class="anel" role="img" aria-label={t.anel}>
+          <svg viewBox="0 0 320 320" fill="none" aria-hidden="true" focusable="false">
+            <path class="anel-marcas" d={marcas} stroke-width="1.6" stroke-linecap="round"></path>
+            <g transform="rotate(-90 160 160)">
+              <circle class="anel-trilha" cx="160" cy="160" r="132" stroke-width="18"></circle>
+              <circle class="anel-prog" cx="160" cy="160" r="132" stroke-width="18" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"></circle>
+            </g>
+          </svg>
+          <div class="anel-centro" aria-hidden="true">
+            <span class="anel-rotulo">{t.desliga}</span>
+            <span class="anel-hora">23:30</span>
+            <span class="anel-etiqueta">{t.exemplo}</span>
+          </div>
+        </div>
+        <p class="anel-legenda">{t.legenda}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="secao fundo-faixa" id="o-que-faz" aria-labelledby="titulo-faz">
+    <div class="miolo">
+      <div data-reveal>
+        <h2 class="titulo-secao" id="titulo-faz">{t.tituloFaz}</h2>
+        <p class="texto-secao">{t.versao}</p>
+      </div>
+      <div class="grupos">
+        {t.grupos.map((g) => (
+          <article class="grupo" data-reveal>
+            <div>
+              <h3>{g.titulo}</h3>
+              <p class="grupo-resumo">{g.resumo}</p>
+            </div>
+            <ul class="itens">
+              {g.itens.map(([titulo, descricao]) => (
+                <li><b>{titulo}</b> <span>{descricao}</span></li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="secao" id="como-funciona" aria-labelledby="titulo-como">
+    <div class="miolo passos-grade">
+      <div data-reveal>
+        <h2 class="titulo-secao" id="titulo-como">{t.tituloPassos}</h2>
+        <p class="texto-secao">{t.descPassos}</p>
+      </div>
+      <ol class="passos">
+        {t.passos.map((p, i) => (
+          <li class="passo" data-reveal style={`--i: ${i}`}>
+            <h3>{p.titulo}</h3>
+            <p>{p.texto}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="secao fundo-faixa" id="painel" aria-labelledby="titulo-painel">
+    <div class="miolo painel-grade">
+      <figure class="celular" data-reveal>
+        <div class="celular-tela">
+          <div class="celular-topo">
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true" focusable="false">
+              <rect width="32" height="32" rx="7.2" fill="#000" stroke="#2f3a37" stroke-width="0.6"></rect>
+              <g stroke="#2ec4a6" stroke-width="2.5" stroke-linecap="round"><path d="M16 7.6v7.6"></path><path d="M20.8 12.9A7.2 7.2 0 1 1 11.2 12.9"></path></g>
+            </svg>
+            <div><b>desliga-remoto</b><small>{t.pc}</small></div>
+          </div>
+          <div class="celular-cartao">
+            <h3>{t.agendar}</h3>
+            <fieldset>
+              <legend>{t.acao}</legend>
+              <div class="opcoes">
+                <label class="opcao"><input type="radio" name="acao" value={t.agendarDesligamento} checked data-acao /><span>{t.desligar}</span></label>
+                <label class="opcao"><input type="radio" name="acao" value={t.agendarReinicio} data-acao /><span>{t.reiniciar}</span></label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>{t.tempo}</legend>
+              <div class="opcoes">
+                <label class="opcao"><input type="radio" name="tempo" value="15 min" data-tempo /><span>15 min</span></label>
+                <label class="opcao"><input type="radio" name="tempo" value="30 min" checked data-tempo /><span>30 min</span></label>
+                <label class="opcao"><input type="radio" name="tempo" value={t.umaHora} data-tempo /><span>{t.umaHora}</span></label>
+                <label class="opcao"><input type="radio" name="tempo" value={t.duasHoras} data-tempo /><span>{t.duasHoras}</span></label>
+              </div>
+            </fieldset>
+            <p class="agendar-saida" aria-live="polite" data-saida>{t.agendarDesligamento} 30 min</p>
+            <p class="agendar-saida-nota">{t.notaPainel}</p>
+          </div>
+          <div class="celular-aparelhos">
+            <div><b>Android · Chrome</b><span>{t.ultimoAcesso}</span></div>
+            <div><b>iPhone · Safari</b><span>{t.ontem}</span></div>
+          </div>
+        </div>
+        <figcaption class="sr-only">{t.altPainel}</figcaption>
+      </figure>
+      <div class="painel-texto" data-reveal>
+        <span class="etiqueta-ilustracao">{t.ilustracao}</span>
+        <h2 class="titulo-secao" id="titulo-painel">{t.tituloPainel}</h2>
+        <p class="texto-secao">
+          {t.descPainel}
+        </p>
+        <ul>
+          <li>{t.painelAcao}</li>
+          <li>{t.painelOpcoes}</li>
+          <li>{t.painelTema}</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="secao" id="seguranca" aria-labelledby="titulo-seg">
+    <div class="miolo">
+      <div data-reveal>
+        <h2 class="titulo-secao" id="titulo-seg">{t.tituloSeg}</h2>
+        <p class="texto-secao">{t.descSeg}</p>
+      </div>
+      <div class="seg-grade">
+        <ul class="seg-lista">
+          {t.seguranca.map((s, i) => (
+            <li data-reveal style={`--i: ${i}`}>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={icones[s.icone]} />
+              <div>
+                <h3>{s.titulo}</h3>
+                <p>{s.texto}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <aside class="limites" data-reveal aria-labelledby="titulo-limites">
+          <h3 id="titulo-limites">{t.tituloLimites}</h3>
+          <ul>
+            {t.limites.map((l) => <li>{l}</li>)}
+          </ul>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="secao fundo-faixa" id="requisitos" aria-labelledby="titulo-req">
+    <div class="miolo">
+      <div data-reveal>
+        <h2 class="titulo-secao" id="titulo-req">{t.tituloReq}</h2>
+      </div>
+      <dl class="reqs">
+        {t.requisitos.map(([titulo, descricao], i) => (
+          <div class="req" data-reveal style={`--i: ${i}`}>
+            <dt>{titulo}</dt>
+            <dd>{descricao}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="secao" id="perguntas" aria-labelledby="titulo-perguntas">
+    <div class="miolo">
+      <div data-reveal>
+        <h2 class="titulo-secao" id="titulo-perguntas">{t.tituloFAQ}</h2>
+      </div>
+      <div class="perguntas" data-reveal>
+        {t.perguntas.map((q) => (
+          <details class="pergunta">
+            <summary>
+              {q.p}
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"></path></svg>
+            </summary>
+            <p class="pergunta-resposta">{q.r}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="miolo" aria-labelledby="titulo-final">
+    <div class="chamada" data-reveal>
+      <h2 id="titulo-final">{t.tituloFinal}</h2>
+      <p>
+        {t.descFinal}
+      </p>
+      <button type="button" class="btn btn-primario" data-abrir="dlg-baixar">{t.baixar}</button>
+    </div>
+  </section>
+
+  <Rodape slot="rodape" idioma={idioma} />
+  <Dialogos idioma={idioma} />
+</Base>

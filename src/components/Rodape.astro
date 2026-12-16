@@ -1,17 +1,24 @@
 ---
 import Logo from './Logo.astro';
 import CreditoPHMR from './CreditoPHMR.astro';
+import { ROTAS, textos, type Idioma } from '@/i18n';
+
+interface Props {
+  idioma: Idioma;
+}
+const { idioma } = Astro.props;
+const t = textos[idioma];
 ---
 
 <footer class="rodape">
   <div class="miolo rodape-grade">
     <div class="rodape-marca">
-      <Logo />
-      <p>Ferramenta em desenvolvimento pela PHMR Tech Solutions.</p>
+      <Logo href={ROTAS[idioma]} rotulo={t.logo} />
+      <p>{t.rodape}</p>
     </div>
     <div class="rodape-credito">
       {/* O rodapé é escuro nos dois temas: usa o logo de cores claras. */}
-      <CreditoPHMR fundo="escuro" />
+      <CreditoPHMR fundo="escuro" idioma={idioma} />
     </div>
   </div>
 </footer>

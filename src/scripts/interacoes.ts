@@ -4,6 +4,34 @@
 const reduzido = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const raiz = document.documentElement;
 
+/* Mantém a campanha e a seção ao alternar de idioma. Os links também funcionam sem JS. */
+const idiomas = document.querySelectorAll<HTMLAnchorElement>('.idiomas a');
+function atualizarIdiomas() {
+  idiomas.forEach((link) => {
+    link.search = location.search;
+    link.hash = location.hash;
+  });
+}
+atualizarIdiomas();
+window.addEventListener('hashchange', atualizarIdiomas);
+window.addEventListener('popstate', atualizarIdiomas);
+
+// Com âncora, o navegador já posiciona a seção traduzida. Sem ela, recupera a leitura nesta aba.
+const posicaoIdioma = 'desliga-remoto-posicao-idioma';
+idiomas.forEach((link) => link.addEventListener('click', (event) => {
+  if (location.hash || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.defaultPrevented) return;
+  try {
+    sessionStorage.setItem(posicaoIdioma, JSON.stringify([link.pathname, scrollY]));
+  } catch { /* O idioma continua acessível se o armazenamento estiver bloqueado. */ }
+}));
+try {
+  const [destino, y] = JSON.parse(sessionStorage.getItem(posicaoIdioma) ?? '[]');
+  sessionStorage.removeItem(posicaoIdioma);
+  if (!location.hash && destino === location.pathname && Number.isFinite(y)) {
+    window.addEventListener('load', () => scrollTo({ top: y, behavior: 'instant' }), { once: true });
+  }
+} catch { /* Sem posição disponível. */ }
+
 /* ---------- Tema ---------- */
 const botaoTema = document.querySelector<HTMLButtonElement>('[data-tema-botao]');
 if (botaoTema) {
@@ -81,6 +109,7 @@ document.addEventListener('click', (e) => {
   e.preventDefault();
   if (menu?.open) menu.open = false;
   history.pushState(null, '', `#${id}`);
+  atualizarIdiomas();
   const margem = parseFloat(getComputedStyle(alvo).scrollMarginTop) || 0;
   const y = id === 'inicio' ? 0 : alvo.getBoundingClientRect().top + window.scrollY - margem;
   rolarAte(Math.max(0, y), () => {
@@ -169,8 +198,8 @@ dialogos.forEach((dlg) => {
 /* ---------- Ilustração do painel no celular: o botão acompanha a escolha (nada é agendado) ---------- */
 const saida = document.querySelector<HTMLElement>('[data-saida]');
 if (saida) {
-  const acao = () => document.querySelector<HTMLInputElement>('input[data-acao]:checked')?.value ?? 'desligamento';
+  const acao = () => document.querySelector<HTMLInputElement>('input[data-acao]:checked')?.value ?? '';
   const tempo = () => document.querySelector<HTMLInputElement>('input[data-tempo]:checked')?.value ?? '30 min';
-  const atualizar = () => (saida.textContent = `Agendar ${acao()} em ${tempo()}`);
+  const atualizar = () => (saida.textContent = `${acao()} ${tempo()}`);
   document.querySelectorAll('input[data-acao], input[data-tempo]').forEach((i) => i.addEventListener('change', atualizar));
 }

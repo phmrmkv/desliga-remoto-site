@@ -1,13 +1,18 @@
 ---
+interface Props {
+  escuro: string;
+  claro: string;
+}
+const { escuro, claro } = Astro.props;
 ---
 
 <button
   type="button"
   class="tema-botao"
-  aria-label="Mudar para o tema escuro"
+  aria-label={escuro}
   data-tema-botao
-  data-rotulo-escuro="Mudar para o tema escuro"
-  data-rotulo-claro="Mudar para o tema claro"
+  data-rotulo-escuro={escuro}
+  data-rotulo-claro={claro}
 >
   <svg class="tema-icone-lua" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
     <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
